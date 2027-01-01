@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+
+# Test results, and what the script draws from them
+.coverage
+.coverage.*
+/coverage.lcov
+/pills/
+/tests.xml
