@@ -19,7 +19,7 @@ In these lines, `OWNER/REPO` is your own repository.
    |---|---|
    | TypeScript, JavaScript (Node 22) | `node --test --experimental-test-coverage --test-reporter=junit --test-reporter-destination=tests.xml --test-reporter=lcov --test-reporter-destination=coverage.lcov` |
    | Python | `python -m coverage run -m pytest --junitxml=tests.xml`, then `python -m coverage lcov` |
-   | .NET | `dotnet test --logger "junit;LogFilePath=tests.xml" /p:CollectCoverage=true /p:CoverletOutputFormat=lcov` with the packages `JunitXml.TestLogger` and `coverlet.msbuild` (not tried here yet) |
+   | .NET | `dotnet test --logger "junit;LogFilePath=$PWD/tests.xml" /p:CollectCoverage=true /p:CoverletOutputFormat=lcov /p:CoverletOutput=$PWD/coverage.lcov` with the packages `JunitXml.TestLogger` and `coverlet.msbuild` |
    | Anything else | A count: `--tests "41/42"`. Godot has no coverage of its own, so a game gets the tests badge only |
 
 2. In the workflow, publish them after a merge. Only this job may write to the repository:

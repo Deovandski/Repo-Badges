@@ -116,7 +116,8 @@ def count_coverage(reports, source):
         out = {name_of(f): {} for f in files(source)}
         for f, lines in covered.items():
             # Some tests try the code in a copy of the repository, in the temp folder. That counts for the real file.
-            outside = f.startswith("../") or os.path.isabs(f)
+            # And a report made on Windows names its files D:/..., which only Windows knows is a whole path.
+            outside = f.startswith("../") or os.path.isabs(f) or f[1:3] == ":/"
             real = next((o for o in out if f.endswith("/" + o)), None) if outside else f
             if real in out:
                 for line, hits in lines.items():
