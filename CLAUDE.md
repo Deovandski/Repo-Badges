@@ -15,6 +15,7 @@ Deovandski, 2026-12-06: "on the original repo owned by Deovandski, any changes p
 ## Rules
 
 - **Other repositories run `main` as it is** (`uses: Deovandski/Repo-Badges@main`), so a merge here reaches all of them. Keep every input of `action.yml`, every option and the names `tests.svg`, `coverage.svg` and `pills.json` working. A change that can't do that needs a pull request in each repository of the README's table first.
+- **Strangers use it too,** from the GitHub Marketplace, by version (`@v1`). See Releases below.
 - **The pictures stay in the repository they are about,** on its `badges` branch. Keeping them here would need a key in every repository.
 - **No dependencies.** The script runs on a plain Python 3.8 or newer, and git.
 - **It only reports.** A low number never fails a build.
@@ -23,6 +24,13 @@ Deovandski, 2026-12-06: "on the original repo owned by Deovandski, any changes p
 - **No secrets in git.**
 - **Plain English** in docs, commits and pull requests: short sentences.
 - A repository that starts using it gets a row in the README's table, in alphabetical order.
+
+## Releases
+
+- Only Deo publishes a release, on GitHub's page, with the number as the tag: `v1.0.1` for a fix, `v1.1.0` for something new, `v2.0.0` when somebody has to change their workflow.
+- `.github/workflows/release.yml` then moves `v1` (or `v2`) to it, so `@v1` is always the newest version 1.
+- The Marketplace shows `name`, `description` and `branding` from `action.yml`, and the README. The name has to be one of a kind there, and the description under 125 characters.
+- The checks try the real `action.yml`, so release from a `main` that passes.
 
 ## Checks
 

@@ -1,0 +1,33 @@
+name: Release
+
+# After Deo publishes a release such as v1.2.3, moves the tag v1 to it, so "@v1" is always the newest version 1.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  major:
+    name: Move the short tag
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+      - env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The tag has to look like v1.2.3, and this one is $TAG"
+            exit 1
+          fi
+          git push --force origin "HEAD:refs/tags/${TAG%%.*}"
+          echo "${TAG%%.*} is $TAG now." >> "$GITHUB_STEP_SUMMARY"

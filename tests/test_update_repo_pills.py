@@ -115,6 +115,12 @@ class UpdateRepoPills(unittest.TestCase):
             with self.subTest(name):
                 self.assertIn(f"| `{name}` |", readme)
 
+    def test_the_marketplace_can_show_the_action(self):
+        action = (ROOT / "action.yml").read_text(encoding="utf-8")
+        said = dict(re.findall(r"^(?:  )?(name|description|icon|color): (.+)$", action.partition("inputs:")[0], re.M))
+        self.assertEqual(sorted(said), ["color", "description", "icon", "name"])
+        self.assertLess(len(said["description"]), 125)
+
 
 if __name__ == "__main__":
     unittest.main()
