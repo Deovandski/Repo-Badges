@@ -1,5 +1,10 @@
-name: Repo-Badges
-description: Draws a tests pill and a coverage pill from JUnit and LCOV files, and keeps them on a branch for the README.
+# This is also what the GitHub Marketplace shows. The name has to be one of a kind there.
+name: Repo-Badges Tests and Coverage
+description: Draws test and coverage badges for your README from JUnit and LCOV files. No outside service, no secret key.
+author: Deovandski Skibinski Junior
+branding:
+  icon: award
+  color: green
 inputs:
   tests:
     description: JUnit XML files, one pattern per line, or "passed/total"
@@ -11,13 +16,13 @@ inputs:
     description: Only these files count, one pattern per line ("!pattern" takes some out). One that no test touches counts as 0%
     default: ""
   coverage-label:
-    description: What the coverage pill says on the left, such as "python coverage"
+    description: What the coverage badge says on the left, such as "python coverage"
     default: coverage
   publish:
-    description: '"true" pushes the pills to the branch (needs "contents: write"). "false" only writes the run summary'
+    description: '"true" pushes the badges to the branch (needs "contents: write"). "false" only writes the run summary'
     default: "true"
   branch:
-    description: The branch the pills live on
+    description: The branch the badges live on
     default: badges
 runs:
   using: composite
