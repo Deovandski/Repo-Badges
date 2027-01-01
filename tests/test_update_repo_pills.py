@@ -80,6 +80,12 @@ class UpdateRepoPills(unittest.TestCase):
         self.assertIn("1 of 42 failed", self.read("pills/tests.svg"))
         self.run_script("--tests", "nowhere/*.xml", code=1)
 
+    def test_a_report_made_on_windows_counts_on_any_computer(self):
+        self.file("src/App/海.cs", "a\nb\n")
+        self.file("coverage.lcov", "SF:D:\\a\\Repo\\Repo\\src\\App\\海.cs\nDA:1,3\nDA:2,0\nend_of_record\n")
+        self.run_script("--coverage", "coverage.lcov", "--source", "src/**/*.cs")
+        self.assertEqual(json.loads(self.read("pills/pills.json"))["coverage"], {"percent": 50, "lines": 2, "covered": 1})
+
     def test_publishes_to_a_branch_of_its_own(self):
         work = self.repo("work")
         self.git("init", "--quiet", "--bare", str(self.dir / "remote.git"))
