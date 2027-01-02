@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Draws two pills for a README, "tests" and "coverage", from the results your test tools already write.
+"""Draws pills for a README: "tests" and "coverage", from the results your test tools already write, and "group".
 
 Usage:
     python3 Update-RepoPills.py --tests tests.xml --coverage coverage.lcov
     python3 Update-RepoPills.py --tests "41/42"                       # no result file: passed/total
     python3 Update-RepoPills.py --tests tests.xml --coverage coverage.lcov --source "src/**/*.ts" --source "!src/test/*"
+    python3 Update-RepoPills.py --tests tests.xml --group "My Website" # which project the repository belongs to
     python3 Update-RepoPills.py --tests tests.xml --publish           # and push them to the "badges" branch
 
 Tests are read from JUnit XML and coverage from LCOV, which nearly every test
-tool can write, whatever the language. Draws tests.svg and coverage.svg, and
-pills.json with the numbers. Without --publish it only writes to --out.
+tool can write, whatever the language. Draws tests.svg, coverage.svg and
+group.svg, and pills.json with the numbers. Without --publish it only writes to --out.
 
 In GitHub Actions this repository is an action (action.yml):
     uses: Deovandski/Repo-Badges@main
@@ -29,6 +30,7 @@ BRANCH = "badges"
 # From this many percent, this colour. White text is readable on all of them.
 COLOURS = [(80, "#2e7d32"), (60, "#5f6f00"), (40, "#9a5b00"), (0, "#b3261e")]
 GREEN, RED, GREY = COLOURS[0][1], COLOURS[-1][1], "#555"
+GROUP = "#3f51b5"   # a name is neither good nor bad, so it has a colour of its own
 # How wide letters are in Verdana at 11 px; anything else counts as 7.
 WIDTHS = {**dict.fromkeys("ijl.,:|'! ", 4), **dict.fromkeys("frtI()/-", 5), **dict.fromkeys("mwMW%", 11)}
 
@@ -153,8 +155,8 @@ def pill(label, value, colour):
 """
 
 
-def draw(tests, coverage, label="coverage"):
-    """{file name: its content} for everything there are results for."""
+def draw(tests, coverage, label="coverage", group=""):
+    """{file name: its content} for everything that was given."""
     out, numbers = {}, {}
     if tests:
         ran = tests["passed"] + tests["failed"]
@@ -166,13 +168,18 @@ def draw(tests, coverage, label="coverage"):
         share = percent(ran, lines)
         out["coverage.svg"] = pill(label, f"{share}%", next(c for least, c in COLOURS if share >= least))
         numbers["coverage"] = {"percent": share, "lines": lines, "covered": ran}
+    if group:
+        out["group.svg"] = pill("group", group, GROUP)
+        numbers["group"] = group
     out["pills.json"] = json.dumps(numbers, indent=1) + "\n"
     return out
 
 
-def summary(tests, coverage):
+def summary(tests, coverage, group=""):
     """The same numbers as Markdown, with the files that need tests the most."""
     out = []
+    if group:
+        out.append(f"**Group:** {group}")
     if tests:
         out.append(f"**Tests:** {tests['passed']} passed, {tests['failed']} failed, {tests['skipped']} skipped")
     if coverage:
@@ -205,7 +212,7 @@ def publish(pills, branch, remote):
                     there[row.split("\t", 1)[1]] = row
             if "pills.json" not in there:
                 raise Problem(f'the branch "{branch}" is there already and holds something else: pick another --branch')
-        for name in ("tests.svg", "coverage.svg"):   # one that isn't measured any more goes away
+        for name in ("tests.svg", "coverage.svg", "group.svg"):   # one that isn't given any more goes away
             there.pop(name, None)
         for name, content in pills.items():
             there[name] = f"100644 blob {git('hash-object', '-w', '--stdin', given=content)}\t{name}"
@@ -224,30 +231,33 @@ def publish(pills, branch, remote):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Draws a tests pill and a coverage pill for a README.")
+    parser = argparse.ArgumentParser(description="Draws a tests, a coverage and a group pill for a README.")
     parser.add_argument("--tests", action="append", metavar="FILE", help='JUnit XML files (a pattern works), or "passed/total"')
     parser.add_argument("--coverage", action="append", metavar="FILE", help="LCOV files (a pattern works)")
     parser.add_argument("--source", action="append", metavar="PATTERN",
                         help='only these files count, and one that no test touches counts as 0%%. "!PATTERN" takes some out')
     parser.add_argument("--coverage-label", default="coverage", metavar="TEXT",
                         help='what the coverage pill says on the left, such as "python coverage"')
+    parser.add_argument("--group", default="", metavar="NAME",
+                        help="the project this repository belongs to, for a pill with its name")
     parser.add_argument("--out", default="pills", metavar="FOLDER", help="where the pills go (default: pills)")
     parser.add_argument("--publish", action="store_true", help="also push them to a branch of their own")
     parser.add_argument("--branch", default=BRANCH, help=f"which branch (default: {BRANCH})")
     parser.add_argument("--remote", default="origin", help="which remote (default: origin)")
     args = parser.parse_args()
     tests, coverage, source = map(lines_of, (args.tests, args.coverage, args.source))
-    if not tests and not coverage:
-        parser.error("give it --tests, --coverage or both")
+    group = " ".join(args.group.split())
+    if not tests and not coverage and not group:
+        parser.error("give it --tests, --coverage or --group")
     try:
         tests = count_tests(tests) if tests else None
         coverage = count_coverage(coverage, source) if coverage else None
-        pills = draw(tests, coverage, args.coverage_label)
+        pills = draw(tests, coverage, args.coverage_label, group)
         os.makedirs(args.out, exist_ok=True)
         for name, content in pills.items():
             with open(os.path.join(args.out, name), "w", encoding="utf-8", newline="\n") as f:
                 f.write(content)
-        said = summary(tests, coverage)
+        said = summary(tests, coverage, group)
         print(said)
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8", newline="\n") as f:

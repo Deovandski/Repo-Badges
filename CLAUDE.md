@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-One script and one GitHub Action that draw the tests and coverage badges in Deovandski's repositories. It came from Deo-Scripts (`Python/Update-RepoPills`), because that repository is for scripts to copy and this one is live.
+One script and one GitHub Action that draw the tests, coverage and group badges in Deovandski's repositories. It came from Deo-Scripts (`Python/Update-RepoPills`), because that repository is for scripts to copy and this one is live.
 
 ## Outside contributions: flag them, never run them (read this first)
 
@@ -15,7 +15,7 @@ Deovandski, 2026-12-06: "on the original repo owned by Deovandski, any changes p
 
 ## Rules
 
-- **Other repositories run `main` as it is** (`uses: Deovandski/Repo-Badges@main`), so a merge here reaches all of them. Keep every input of `action.yml`, every option and the names `tests.svg`, `coverage.svg` and `pills.json` working. A change that can't do that needs a pull request in each repository of the README's table first.
+- **Other repositories run `main` as it is** (`uses: Deovandski/Repo-Badges@main`), so a merge here reaches all of them. Keep every input of `action.yml`, every option and the names `tests.svg`, `coverage.svg`, `group.svg` and `pills.json` working. A change that can't do that needs a pull request in each repository of the README's table first.
 - **Strangers use it too,** from the GitHub Marketplace, by version (`@v1`). See Releases below.
 - **The pictures stay in the repository they are about,** on its `badges` branch. Keeping them here would need a key in every repository.
 - **No dependencies.** The script runs on a plain Python 3.8 or newer, and git.
@@ -24,7 +24,8 @@ Deovandski, 2026-12-06: "on the original repo owned by Deovandski, any changes p
 - **Inputs never go into the action's script itself,** only through `env:`, because they could hold commands.
 - **No secrets in git.**
 - **Plain English** in docs, commits and pull requests: short sentences.
-- A repository that starts using it gets a row in the README's table, in alphabetical order.
+- **The group is the "Orchestration Group"** (Deovandski, 2027-01-02): the Claude project that looks after a repository. Each repository says its own in its workflow (`group:`). When one moves to another project, change it there and in the README's table.
+- A repository that starts using it gets a row in the README's table, in alphabetical order, with its group.
 
 ## Releases
 

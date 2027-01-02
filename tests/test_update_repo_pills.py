@@ -80,6 +80,14 @@ class UpdateRepoPills(unittest.TestCase):
         self.assertIn("1 of 42 failed", self.read("pills/tests.svg"))
         self.run_script("--tests", "nowhere/*.xml", code=1)
 
+    def test_the_group_gets_a_pill_of_its_own(self):
+        self.run_script("--tests", "3/3", "--group", " HusbandOutWorld  & 海\n")
+        self.assertIn('aria-label="group: HusbandOutWorld &amp; 海"', self.read("pills/group.svg"))
+        self.assertEqual(json.loads(self.read("pills/pills.json"))["group"], "HusbandOutWorld & 海")
+        self.run_script("--group", "Alone", "--out", "alone")   # a repository without tests can still say its group
+        self.assertEqual(sorted(p.name for p in (self.dir / "alone").iterdir()), ["group.svg", "pills.json"])
+        self.run_script("--group", " ", code=2)
+
     def test_a_report_made_on_windows_counts_on_any_computer(self):
         self.file("src/App/海.cs", "a\nb\n")
         self.file("coverage.lcov", "SF:D:\\a\\Repo\\Repo\\src\\App\\海.cs\nDA:1,3\nDA:2,0\nend_of_record\n")
@@ -105,6 +113,10 @@ class UpdateRepoPills(unittest.TestCase):
         self.assertIn('pushed to "badges"', publish("--tests", "2/3"))
         self.assertIn("1 of 3 failed", branch("show", "badges:tests.svg"))
         self.assertEqual(branch("rev-list", "--count", "badges"), "2")
+        publish("--tests", "2/3", "--group", "海")
+        self.assertEqual(branch("ls-tree", "--name-only", "badges").split(), ["group.svg", "pills.json", "tests.svg"])
+        publish("--tests", "2/3")   # a group that is taken out goes away
+        self.assertEqual(branch("ls-tree", "--name-only", "badges").split(), ["pills.json", "tests.svg"])
         self.assertEqual(self.git("status", "--porcelain", "--branch", cwd=work), before)
         self.git("commit", "--quiet", "--allow-empty", "-m", "Mine", cwd=work)
         self.git("push", "--quiet", "origin", "HEAD:refs/heads/mine", cwd=work)
