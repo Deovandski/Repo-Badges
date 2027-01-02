@@ -18,6 +18,9 @@ inputs:
   coverage-label:
     description: What the coverage badge says on the left, such as "python coverage"
     default: coverage
+  group:
+    description: The project this repository belongs to, for a third badge with its name, such as "My Website"
+    default: ""
   publish:
     description: '"true" pushes the badges to the branch (needs "contents: write"). "false" only writes the run summary'
     default: "true"
@@ -33,6 +36,7 @@ runs:
         COVERAGE: ${{ inputs.coverage }}
         SOURCE: ${{ inputs.source }}
         LABEL: ${{ inputs.coverage-label }}
+        GROUP: ${{ inputs.group }}
         PUBLISH: ${{ inputs.publish }}
         BRANCH: ${{ inputs.branch }}
         SCRIPT: ${{ github.action_path }}/Update-RepoPills.py
@@ -40,4 +44,4 @@ runs:
       run: |
         python=$(command -v python3 || command -v python)
         "$python" "$SCRIPT" --tests "$TESTS" --coverage "$COVERAGE" --source "$SOURCE" --coverage-label "$LABEL" \
-          --out "$OUT" --branch "$BRANCH" $([ "$PUBLISH" = true ] && echo --publish)
+          --group "$GROUP" --out "$OUT" --branch "$BRANCH" $([ "$PUBLISH" = true ] && echo --publish)

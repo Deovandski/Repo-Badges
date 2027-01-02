@@ -60,6 +60,7 @@ jobs:
         uses: ./
         with:
           tests: "3/3"
+          group: Deovandski Website
           publish: "false"
       - uses: actions/upload-artifact@v7
         if: ${{ matrix.name == 'Linux' && github.event_name == 'push' }}
@@ -70,7 +71,7 @@ jobs:
             coverage.lcov
           retention-days: 5
 
-  # Redraws the two badges in this README after a merge. The only job that may write, and only to the "badges" branch.
+  # Redraws the badges in this README after a merge. The only job that may write, and only to the "badges" branch.
   badges:
     name: Badges for the README
     needs: checks
@@ -90,3 +91,4 @@ jobs:
         with:
           tests: tests.xml
           coverage: coverage.lcov
+          group: Deovandski Website
